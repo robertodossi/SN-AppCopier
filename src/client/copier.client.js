@@ -4,7 +4,7 @@
     var CTX = window.APPCOPY_CTX || {}
     var API = '/api/x_snc_appcopy/appcopy'
     var GLIDER = '/api/sn_glider/v2'
-    var DEFAULT_EXCLUDES = ['node_modules', 'dist/app']
+    var DEFAULT_EXCLUDES = ['node_modules', 'dist/app', '.git']
     var MAX_BATCH_FILES = 40
     var MAX_BATCH_BYTES = 3 * 1024 * 1024
 

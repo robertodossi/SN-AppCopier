@@ -177,6 +177,12 @@ Copying to the same instance therefore proposes a scope that already exists;
 
 ## Exclusions
 
-`node_modules` and `dist/app` are excluded by default. Paths are relative to the
-app root and exclude the path itself plus everything beneath it. Add more in the
-text box, or untick any folder in the tree browser.
+`node_modules`, `dist/app` and `.git` are excluded by default. Paths are relative
+to the app root and exclude the path itself plus everything beneath it. Add more
+in the text box, or untick any folder in the tree browser.
+
+`.git` is excluded because Build Agent apps carry a shallow clone of their
+repository: it is not needed to build or install on the target, and overlaying it
+onto a target that has its own repository would overwrite `HEAD`, `refs/` and the
+index while leaving the target's own packs behind. Remove it from the list only
+when the target copy should stay linked to the same remote and branch.

@@ -33,8 +33,8 @@ You'll need admin access on the instance to install and use it.
 - **Mirror** — makes the target an exact match of the source, including
   removing anything on the target that isn't in the source. You'll always see
   what's about to be removed and have to confirm before anything happens.
-- **Exclusions** — some folders (like `node_modules`) are skipped by default
-  since they're not needed on the target. You can exclude more, or include
+- **Exclusions** — some folders (`node_modules`, `dist/app` and `.git`) are
+  skipped by default since they're not needed on the target. You can exclude more, or include
   them back, before copying.
 - **Create a new app** — instead of copying into an app that already exists on
   the target, you can create a fresh copy under a new name.
