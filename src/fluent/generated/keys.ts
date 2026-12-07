@@ -17,6 +17,14 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: '32bd558dc34557905ebcb16bb00131f7'
                     }
+                    '44412d05c34957905ebcb16bb00131e0': {
+                        table: 'sys_scope_privilege'
+                        id: '44412d05c34957905ebcb16bb00131e0'
+                    }
+                    '5441ad05c34957905ebcb16bb0013137': {
+                        table: 'sys_scope_privilege'
+                        id: '5441ad05c34957905ebcb16bb0013137'
+                    }
                     '62bd558dc34557905ebcb16bb001316c': {
                         table: 'sys_scope_privilege'
                         id: '62bd558dc34557905ebcb16bb001316c'
@@ -32,6 +40,18 @@ declare global {
                     '72bd558dc34557905ebcb16bb0013175': {
                         table: 'sys_scope_privilege'
                         id: '72bd558dc34557905ebcb16bb0013175'
+                    }
+                    '73312d05c34957905ebcb16bb0013105': {
+                        table: 'sys_scope_privilege'
+                        id: '73312d05c34957905ebcb16bb0013105'
+                    }
+                    '7b312d05c34957905ebcb16bb0013100': {
+                        table: 'sys_scope_privilege'
+                        id: '7b312d05c34957905ebcb16bb0013100'
+                    }
+                    '94416d05c34957905ebcb16bb001319c': {
+                        table: 'sys_scope_privilege'
+                        id: '94416d05c34957905ebcb16bb001319c'
                     }
                     '958d1dc9c34557905ebcb16bb00131ca': {
                         table: 'sys_scope_privilege'
@@ -81,6 +101,10 @@ declare global {
                         table: 'sys_ws_operation'
                         id: '710b418a55404901916b13bfcc2fd120'
                     }
+                    b521e989c30957905ebcb16bb00131d7: {
+                        table: 'sys_scope_privilege'
+                        id: 'b521e989c30957905ebcb16bb00131d7'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: 'e7f21a3400154a71959affe9bad00353'
@@ -89,6 +113,22 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'c3bd558dc34557905ebcb16bb00131fc'
                     }
+                    c4412d05c34957905ebcb16bb00131b5: {
+                        table: 'sys_scope_privilege'
+                        id: 'c4412d05c34957905ebcb16bb00131b5'
+                    }
+                    c8412d05c34957905ebcb16bb00131af: {
+                        table: 'sys_scope_privilege'
+                        id: 'c8412d05c34957905ebcb16bb00131af'
+                    }
+                    d841ad05c34957905ebcb16bb0013132: {
+                        table: 'sys_scope_privilege'
+                        id: 'd841ad05c34957905ebcb16bb0013132'
+                    }
+                    f3316905c34957905ebcb16bb0013130: {
+                        table: 'sys_scope_privilege'
+                        id: 'f3316905c34957905ebcb16bb0013130'
+                    }
                     f6bd558dc34557905ebcb16bb0013192: {
                         table: 'sys_scope_privilege'
                         id: 'f6bd558dc34557905ebcb16bb0013192'
@@ -96,6 +136,10 @@ declare global {
                     f6bd558dc34557905ebcb16bb001319b: {
                         table: 'sys_scope_privilege'
                         id: 'f6bd558dc34557905ebcb16bb001319b'
+                    }
+                    fb316905c34957905ebcb16bb0013135: {
+                        table: 'sys_scope_privilege'
+                        id: 'fb316905c34957905ebcb16bb0013135'
                     }
                     febd558dc34557905ebcb16bb0013196: {
                         table: 'sys_scope_privilege'
