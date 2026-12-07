@@ -134,7 +134,7 @@
         }
     }
 
-    // Pass `target: null` for local-only routes (saved target list/delete).
+    // Pass `target: {}` for local-only routes (saved target list/delete).
     function call(path, payload) {
         if (payload.target === undefined) payload.target = target()
         return fetch(API + path, {
@@ -738,7 +738,7 @@
     }
 
     function loadSavedTargets() {
-        return call('/targets', { target: null })
+        return call('/targets', { target: {} })
             .then(function (result) {
                 el('ac-saved-empty').removeAttribute('data-error')
                 state.saved.list = (result && result.targets) || []
@@ -816,7 +816,7 @@
         var item = findSaved(id)
         if (!item) return
         if (!confirm('Remove the saved target ' + savedLabel(item) + '?\n\nIts stored password is deleted from this instance.')) return
-        call('/targets/delete', { target: null, id: id })
+        call('/targets/delete', { target: {}, id: id })
             .then(function () {
                 if (state.saved.active && state.saved.active.id === id) useManual(true)
                 return loadSavedTargets()

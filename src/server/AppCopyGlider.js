@@ -36,13 +36,12 @@ AppCopyGlider.serve = function (request, response, handler) {
     response.setContentType('application/json')
     var body
     try {
-        body = (request.body && request.body.data) || {}
-        if (typeof body === 'string') {
-            body = JSON.parse(body)
-        }
+        body = AppCopyGlider._readBody(request)
     } catch (parseError) {
-        response.setStatus(400)
-        response.setBody({ error: 'request body is not valid JSON' })
+        // 200 + {error}, like every other failure here (see below).
+        response.setBody({
+            error: 'request body is not valid JSON: ' + (parseError && parseError.message ? parseError.message : parseError),
+        })
         return
     }
     try {
@@ -55,6 +54,31 @@ AppCopyGlider.serve = function (request, response, handler) {
         // from the page. The client treats any `error` key as a failure.
         response.setBody({ error: String((error && error.message) || error) })
     }
+}
+
+/**
+ * Decode the JSON request body. Parses the raw text ourselves instead of
+ * relying on request.body.data, whose platform-side parsing rejects some
+ * valid bodies (e.g. JSON nulls) before the script ever sees them. An empty
+ * body is treated as `{}`.
+ */
+AppCopyGlider._readBody = function (request) {
+    var text = ''
+    if (request && request.body) {
+        try {
+            text = String(request.body.dataString || '')
+        } catch (ignored) {
+            text = ''
+        }
+        if (!text) {
+            var data = request.body.data
+            if (data && typeof data === 'object') return data
+            text = String(data || '')
+        }
+    }
+    text = text.trim()
+    var parsed = text ? JSON.parse(text) : {}
+    return parsed && typeof parsed === 'object' ? parsed : {}
 }
 
 // ------------------------------------------------------- saved targets
