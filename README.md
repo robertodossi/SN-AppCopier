@@ -38,6 +38,11 @@ You'll need admin access on the instance to install and use it.
   them back, before copying.
 - **Create a new app** — instead of copying into an app that already exists on
   the target, you can create a fresh copy under a new name.
+- **Saved targets** — when you authenticate with **Remember this target**
+  ticked (the default), the target URL, username and password are saved for
+  your user. Next time, pick it from **Saved targets** and click **Use** — no
+  need to type the password again. Remove one with its **×** button (you'll be
+  asked to confirm). Untick the box to connect without saving anything.
 
 ## Good to know
 
@@ -45,6 +50,9 @@ You'll need admin access on the instance to install and use it.
   nothing is sent anywhere else.
 - If a copy is interrupted partway through, the target is left as it was; it
   won't be left half-copied or emptied out.
+- Saved passwords are stored encrypted on the instance where App Copier is
+  installed, are visible only to the user who saved them, and are never sent
+  back to the browser.
 
 ---
 

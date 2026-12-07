@@ -242,6 +242,36 @@
     button.ac-pass-toggle:active:not(:disabled) { background: #e2e7e5; transform: translateY(-50%); }
     button.ac-pass-toggle:focus-visible { outline: 2px solid var(--ac-infinite); outline-offset: 0; }
 
+    /* -------------------------------------------------- saved targets */
+    .ac-saved { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--ac-line); }
+    .ac-saved-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .ac-saved-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ac-text); }
+    .ac-saved-head button { margin-left: auto; }
+    .ac-saved-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .ac-saved-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 8px 8px 14px; border-radius: 8px;
+      background: var(--ac-surface-2); border: 1px solid var(--ac-line); border-left: 4px solid var(--ac-line);
+    }
+    .ac-saved-item.ac-active { background: #edf9ea; border-color: #b6e3ab; border-left-color: var(--ac-wasabi-active); }
+    .ac-saved-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+    .ac-saved-url { font-weight: 700; color: var(--ac-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ac-saved-meta { font-size: 12px; color: var(--ac-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ac-saved-item.ac-active .ac-saved-meta { color: #1a5e26; }
+    .ac-saved-empty { margin: 0; }
+    button.ac-saved-remove {
+      flex: none; width: 32px; height: 32px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 2px solid transparent; border-radius: 50%;
+      color: var(--ac-muted); font-size: 18px; line-height: 1; box-shadow: none;
+    }
+    button.ac-saved-remove:hover:not(:disabled) { background: #fdeeee; border-color: #f3c0c0; color: #9b1c1c; box-shadow: none; }
+    button.ac-saved-remove:active:not(:disabled) { background: #f9dcdc; border-color: #f3c0c0; color: #8e1b1b; transform: none; }
+    button.ac-saved-remove:disabled { background: transparent; border-color: transparent; }
+    .ac-remember { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; cursor: pointer; }
+    .ac-remember input { margin: 0; flex: none; cursor: pointer; }
+    .ac-remember input:focus-visible { outline: 2px solid var(--ac-infinite); outline-offset: 2px; }
+
     @media (max-width: 640px) {
       .ac-head { padding: 26px 22px 22px; }
       .ac-head h1 { font-size: 24px; }
@@ -306,6 +336,15 @@
         <h2>Target instance</h2>
       </header>
       <div class="ac-body">
+        <section class="ac-saved" id="ac-saved" aria-labelledby="ac-saved-title">
+          <div class="ac-saved-head">
+            <h3 id="ac-saved-title">Saved targets</h3>
+            <button type="button" class="ac-ghost ac-small ac-hide" id="ac-saved-clear">Use a different target</button>
+          </div>
+          <ul class="ac-saved-list" id="ac-saved-list"></ul>
+          <p class="ac-muted ac-saved-empty" id="ac-saved-empty">Loading saved targets…</p>
+        </section>
+
         <div class="ac-row">
           <div class="ac-field" style="flex: 2 1 260px;">
             <label for="ac-tgt-url">Instance URL</label>
@@ -327,6 +366,11 @@
           </div>
           <button type="button" id="ac-tgt-connect">Authenticate</button>
         </div>
+
+        <label class="ac-remember" id="ac-tgt-remember-wrap" for="ac-tgt-remember">
+          <input type="checkbox" id="ac-tgt-remember" checked="checked" />
+          <span>Remember this target <span class="ac-muted">(URL, username and password are stored encrypted on this instance, for your user only)</span></span>
+        </label>
 
         <div id="ac-tgt-note" class="ac-note ac-hide"></div>
 

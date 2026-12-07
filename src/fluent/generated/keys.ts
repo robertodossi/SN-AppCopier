@@ -69,6 +69,22 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'aabd558dc34557905ebcb16bb0013156'
                     }
+                    'acl-target-create': {
+                        table: 'sys_security_acl'
+                        id: '14bfb31145a14bb4bbd515f0ba5af316'
+                    }
+                    'acl-target-delete': {
+                        table: 'sys_security_acl'
+                        id: 'e6a6978b36c84e10b4944c82f1872185'
+                    }
+                    'acl-target-read': {
+                        table: 'sys_security_acl'
+                        id: '3583ab2768ef478689a4c50704988933'
+                    }
+                    'acl-target-write': {
+                        table: 'sys_security_acl'
+                        id: 'ba7a1ff370ca4167b2ae6cd01aa8b2b2'
+                    }
                     'api-appcopy': {
                         table: 'sys_ws_definition'
                         id: '52730e53a0034eaf8859e3ad978ac991'
@@ -100,6 +116,14 @@ declare global {
                     'api-appcopy-state': {
                         table: 'sys_ws_operation'
                         id: '710b418a55404901916b13bfcc2fd120'
+                    }
+                    'api-appcopy-targets': {
+                        table: 'sys_ws_operation'
+                        id: 'f668aba6c8b74c26b420bb3d5e6bbbf6'
+                    }
+                    'api-appcopy-targets-delete': {
+                        table: 'sys_ws_operation'
+                        id: '6b61ca1c4ec74969bd48ffe4be6b0f27'
                     }
                     b521e989c30957905ebcb16bb00131d7: {
                         table: 'sys_scope_privilege'
@@ -193,6 +217,14 @@ declare global {
                         table: 'sys_module'
                         id: 'a7ee111f2ecc4ce490b0d0b30391fdbb'
                     }
+                    src_server_rest_targets_js: {
+                        table: 'sys_module'
+                        id: '1c234f7f35ef4c2294cb27d499c23aa6'
+                    }
+                    'src_server_rest_targets-delete_js': {
+                        table: 'sys_module'
+                        id: 'be4916535fb64f7bafc0df38f262a5d0'
+                    }
                 }
                 composite: [
                     {
@@ -200,6 +232,28 @@ declare global {
                         id: '027a91d722744cf28f8a264ab5f4cc45'
                         key: {
                             name: 'x_snc_appcopy_buffer'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '095241a580394884b4b064625826ac73'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'username'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '14a2e92c4df6440ea940d63ef0f2d29d'
+                        key: {
+                            sys_security_acl: 'e6a6978b36c84e10b4944c82f1872185'
+                            sys_user_role: {
+                                id: '9fbc72fc4aa541129757036cf963b790'
+                                key: {
+                                    name: 'admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -219,11 +273,73 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '2e7074f97579416cb435eccc30258465'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'password'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '355482b01f624f6aa88d71b90954db9f'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'url'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '3dac8c82743846b0ba95477c13f62cf1'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '5c4b56ab726743149059a2dbe6548a93'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'last_used'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '62f25b81393b4655b247a029eb72d2f6'
                         key: {
                             name: 'x_snc_appcopy_buffer'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_index'
+                        id: '73645c2f03f14e858b8a8626deeed249'
+                        key: {
+                            logical_table_name: 'x_snc_appcopy_target'
+                            col_name_string: 'owner'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '74a76d0c5f7f40289d626b2a7cd83406'
+                        key: {
+                            sys_security_acl: '14bfb31145a14bb4bbd515f0ba5af316'
+                            sys_user_role: {
+                                id: '9fbc72fc4aa541129757036cf963b790'
+                                key: {
+                                    name: 'admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: '767c840550c64b4690f1d93072e01746'
+                        key: {
+                            name: 'x_snc_appcopy_target'
                         }
                     },
                     {
@@ -236,6 +352,30 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: '9fd4be5d66a14fcf8dc96d1d838873c2'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'last_used'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: 'a8e238d7b81b492cb39a1e341b22cfcc'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'bbbb7e1e25514c5481c1bd17849f5d2a'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'username'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'c3bffbc10c264259affafb40f135a40d'
                         key: {
                             name: 'x_snc_appcopy_buffer'
@@ -244,10 +384,78 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'db986687ed8d44ae859de87ba67e5bbb'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_page'
                         id: 'e5afa93e4bc84ba7a5b2e6953436f9d9'
                         key: {
                             endpoint: 'x_snc_appcopy_copier.do'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'e694d9018adc4f9eb820cf44ada04907'
+                        key: {
+                            sys_security_acl: 'ba7a1ff370ca4167b2ae6cd01aa8b2b2'
+                            sys_user_role: {
+                                id: '9fbc72fc4aa541129757036cf963b790'
+                                key: {
+                                    name: 'admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'e8abb95a8d814ab4ac473ebc217a7aac'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'owner'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'f052a13dd4cc4fc8b95e9979d3e2b669'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'password'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'f9ac5d6844a24b05b8bccec3e5e307e2'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'owner'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'f9c243566e3b421580e06106690479f5'
+                        key: {
+                            sys_security_acl: '3583ab2768ef478689a4c50704988933'
+                            sys_user_role: {
+                                id: '9fbc72fc4aa541129757036cf963b790'
+                                key: {
+                                    name: 'admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'fdad3c0c0c2a45458bd79ce54b2e9a11'
+                        key: {
+                            name: 'x_snc_appcopy_target'
+                            element: 'url'
                         }
                     },
                 ]

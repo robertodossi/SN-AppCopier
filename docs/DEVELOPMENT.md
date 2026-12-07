@@ -63,6 +63,33 @@ typed into the form:
 | `POST /api/x_snc_appcopy/appcopy/create-app` | insert a `sys_app` row on the target |
 | `POST /api/x_snc_appcopy/appcopy/buffer` | create a transfer buffer row to attach a payload to |
 | `POST /api/x_snc_appcopy/appcopy/apply` | stream a staged multipart `sync/changes/apply` payload |
+| `POST /api/x_snc_appcopy/appcopy/targets` | list the caller's saved targets (`id`, `url`, `username`, `lastUsed` — never the password) |
+| `POST /api/x_snc_appcopy/appcopy/targets/delete` | delete one of the caller's saved targets (`{id}`) |
+
+### Saved targets
+
+Saved targets live in `x_snc_appcopy_target` (`url`, `username`, `password`,
+`owner` → `sys_user`, `last_used`). `password` is a **Password2** column, so it
+is encrypted at rest; it is decrypted only inside `AppCopyGlider` with
+`getElement('password').getDecryptedValue()` and is never returned by any route.
+
+- `/connect` takes `remember` (default `true`). After a successful
+  authentication with a typed password it upserts the row for
+  owner + normalized URL + username and bumps `last_used`; `remember: false`
+  saves nothing.
+- To use a saved target the page sends `target: {id, url, user}` with no `pass`.
+  `AppCopyGlider.resolveTarget()` — the single place every route reads
+  `body.target` — loads the row **filtered by `owner = gs.getUserID()`**, takes
+  url/user/password from the record and rejects ids that are not the caller's.
+  Typing a password switches the page back to manual mode, so a typed password
+  always wins.
+- Records are per user: the table has read/write/create/delete ACLs requiring
+  `admin` **and** `owner == current user` (`adminOverrides: false`, so other
+  admins cannot read someone else's credentials), and
+  `allowWebServiceAccess: false` keeps it off the Table API. The scripts filter
+  by owner explicitly rather than relying on ACLs.
+- Remove a saved target with its × button on the page (calls `/targets/delete`).
+  There is no form/list layout for the table; it is internal storage.
 
 ### Binary safety
 

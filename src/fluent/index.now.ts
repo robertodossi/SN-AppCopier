@@ -1,5 +1,17 @@
 import '@servicenow/sdk/global'
-import { ApplicationMenu, Record, RestApi, ScriptInclude, StringColumn, Table, UiPage } from '@servicenow/sdk/core'
+import {
+    Acl,
+    ApplicationMenu,
+    DateTimeColumn,
+    Password2Column,
+    Record,
+    ReferenceColumn,
+    RestApi,
+    ScriptInclude,
+    StringColumn,
+    Table,
+    UiPage,
+} from '@servicenow/sdk/core'
 
 /**
  * Scratch table used only as an attachment anchor. Outbound multipart bodies are
@@ -15,6 +27,86 @@ export const x_snc_appcopy_buffer = Table({
     schema: {
         label: StringColumn({ label: 'Label', maxLength: 100 }),
     },
+})
+
+/**
+ * Target instances a user chose to remember ("Remember this target"). One row
+ * per owner + url + username (upserted by AppCopyGlider.rememberTarget). The
+ * password is a Password2 (two-way encrypted) field: it is decrypted only
+ * server side, in AppCopyGlider.resolveTarget, and never returned by any route.
+ * Not exposed to the Table API; rows are readable/writable only by their owner.
+ */
+export const x_snc_appcopy_target = Table({
+    name: 'x_snc_appcopy_target',
+    label: 'App Copy Saved Target',
+    display: 'url',
+    allowWebServiceAccess: false,
+    schema: {
+        url: StringColumn({ label: 'Instance URL', maxLength: 200, mandatory: true }),
+        username: StringColumn({ label: 'Username', maxLength: 100, mandatory: true }),
+        password: Password2Column({ label: 'Password', maxLength: 255 }),
+        owner: ReferenceColumn({
+            label: 'Owner',
+            referenceTable: 'sys_user',
+            mandatory: true,
+            default: 'javascript:gs.getUserID()',
+        }),
+        last_used: DateTimeColumn({ label: 'Last used' }),
+    },
+    index: [{ name: 'index_owner', element: 'owner', unique: false }],
+})
+
+// Owner-only access. adminOverrides is off on purpose: being admin (required
+// to open the app) does not let you read someone else's saved credentials.
+const OWNER_ONLY = 'answer = !current.owner.nil() && current.owner == gs.getUserID();'
+const OWNER_ON_CREATE = 'answer = current.owner.nil() || current.owner == gs.getUserID();'
+
+Acl({
+    $id: Now.ID['acl-target-read'],
+    type: 'record',
+    table: 'x_snc_appcopy_target',
+    operation: 'read',
+    decisionType: 'allow',
+    roles: ['admin'],
+    adminOverrides: false,
+    script: OWNER_ONLY,
+    description: 'Saved targets are readable only by their owner.',
+})
+
+Acl({
+    $id: Now.ID['acl-target-write'],
+    type: 'record',
+    table: 'x_snc_appcopy_target',
+    operation: 'write',
+    decisionType: 'allow',
+    roles: ['admin'],
+    adminOverrides: false,
+    script: OWNER_ONLY,
+    description: 'Saved targets are writable only by their owner.',
+})
+
+Acl({
+    $id: Now.ID['acl-target-create'],
+    type: 'record',
+    table: 'x_snc_appcopy_target',
+    operation: 'create',
+    decisionType: 'allow',
+    roles: ['admin'],
+    adminOverrides: false,
+    script: OWNER_ON_CREATE,
+    description: 'Saved targets can only be created for yourself.',
+})
+
+Acl({
+    $id: Now.ID['acl-target-delete'],
+    type: 'record',
+    table: 'x_snc_appcopy_target',
+    operation: 'delete',
+    decisionType: 'allow',
+    roles: ['admin'],
+    adminOverrides: false,
+    script: OWNER_ONLY,
+    description: 'Saved targets can be deleted only by their owner.',
 })
 
 ScriptInclude({
@@ -91,6 +183,22 @@ RestApi({
             path: '/apply',
             shortDescription: 'Proxy a prepared multipart sync/changes/apply payload to the target instance.',
             script: Now.include('../server/rest/apply.js'),
+        },
+        {
+            $id: Now.ID['api-appcopy-targets'],
+            name: 'targets',
+            method: 'POST',
+            path: '/targets',
+            shortDescription: "List the current user's saved target instances (never includes passwords).",
+            script: Now.include('../server/rest/targets.js'),
+        },
+        {
+            $id: Now.ID['api-appcopy-targets-delete'],
+            name: 'targets delete',
+            method: 'POST',
+            path: '/targets/delete',
+            shortDescription: "Remove one of the current user's saved target instances.",
+            script: Now.include('../server/rest/targets-delete.js'),
         },
     ],
 })

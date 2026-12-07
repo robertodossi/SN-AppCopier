@@ -31,6 +31,9 @@
             appName: '',
             mode: 'existing'
         },
+        // Saved targets: never hold a password. `active` is the saved target
+        // currently in use ({id, url, username}); null means manual entry.
+        saved: { list: [], active: null },
         busy: false
     }
 
@@ -114,7 +117,16 @@
 
     // ------------------------------------------------ target instance IO
 
+    /**
+     * The credentials every target call sends. With a saved target in use the
+     * browser only knows its id: the server resolves url, user and the
+     * decrypted password itself, so no password ever reaches this page.
+     */
     function target() {
+        var saved = state.saved.active
+        if (saved) {
+            return { id: saved.id, url: saved.url, user: saved.username }
+        }
         return {
             url: el('ac-tgt-url').value.trim(),
             user: el('ac-tgt-user').value.trim(),
@@ -122,8 +134,9 @@
         }
     }
 
+    // Pass `target: null` for local-only routes (saved target list/delete).
     function call(path, payload) {
-        payload.target = payload.target || target()
+        if (payload.target === undefined) payload.target = target()
         return fetch(API + path, {
             method: 'POST',
             credentials: 'same-origin',
@@ -685,7 +698,151 @@
         return slug ? 'x_snc_' + slug.slice(0, 12) : ''
     }
 
+    // ------------------------------------------------------- saved targets
+
+    function savedLabel(item) {
+        return item.url + ' (' + item.username + ')'
+    }
+
+    function renderSaved() {
+        var list = state.saved.list
+        var active = state.saved.active
+        el('ac-saved-list').innerHTML = list.map(function (item) {
+            var isActive = !!(active && active.id === item.id)
+            var label = savedLabel(item)
+            return '<li class="ac-saved-item' + (isActive ? ' ac-active' : '') + '"' +
+                (isActive ? ' aria-current="true"' : '') + '>' +
+                '<div class="ac-saved-info">' +
+                '<span class="ac-saved-url" title="' + esc(item.url) + '">' + esc(item.url) + '</span>' +
+                '<span class="ac-saved-meta">' + esc(item.username) + ' · ' +
+                (item.lastUsed ? 'last used ' + esc(item.lastUsed) : 'never used') +
+                (isActive ? ' · in use' : '') + '</span>' +
+                '</div>' +
+                '<button type="button" class="ac-ghost ac-small" data-use-target="' + esc(item.id) + '"' +
+                ' aria-label="Use ' + esc(label) + '"' + (isActive ? ' disabled="disabled"' : '') + '>' +
+                (isActive ? 'In use' : 'Use') + '</button>' +
+                '<button type="button" class="ac-saved-remove" data-remove-target="' + esc(item.id) + '"' +
+                ' aria-label="Remove ' + esc(label) + '" title="Remove">&#215;</button>' +
+                '</li>'
+        }).join('')
+        var empty = el('ac-saved-empty')
+        if (!list.length) {
+            empty.className = 'ac-muted ac-saved-empty'
+            if (empty.getAttribute('data-error') !== '1') {
+                empty.textContent = 'No saved targets yet. Authenticate with "Remember this target" ticked to save one.'
+            }
+        } else {
+            empty.className = 'ac-muted ac-saved-empty ac-hide'
+        }
+        el('ac-saved-clear').className = 'ac-ghost ac-small' + (active ? '' : ' ac-hide')
+    }
+
+    function loadSavedTargets() {
+        return call('/targets', { target: null })
+            .then(function (result) {
+                el('ac-saved-empty').removeAttribute('data-error')
+                state.saved.list = (result && result.targets) || []
+                // The active target may have been removed in another tab.
+                if (state.saved.active && !findSaved(state.saved.active.id)) useManual(false)
+                renderSaved()
+            })
+            .catch(function (error) {
+                state.saved.list = []
+                var empty = el('ac-saved-empty')
+                empty.setAttribute('data-error', '1')
+                empty.textContent = 'Could not load saved targets: ' + errorText(error)
+                renderSaved()
+            })
+    }
+
+    function findSaved(id) {
+        return state.saved.list.filter(function (item) { return item.id === id })[0] || null
+    }
+
+    function resetPassToggle() {
+        var toggle = el('ac-tgt-pass-toggle')
+        el('ac-tgt-pass').type = 'password'
+        toggle.setAttribute('aria-pressed', 'false')
+        toggle.setAttribute('aria-label', 'Show password')
+        toggle.setAttribute('title', 'Show password')
+        toggle.querySelector('.ac-eye-show').classList.remove('ac-hide')
+        toggle.querySelector('.ac-eye-hide').classList.add('ac-hide')
+    }
+
+    /** Switch to a saved target and authenticate with it straight away. */
+    function useSaved(id) {
+        var item = findSaved(id)
+        if (!item || state.busy) return
+        state.saved.active = { id: item.id, url: item.url, username: item.username }
+        el('ac-tgt-url').value = item.url
+        el('ac-tgt-user').value = item.username
+        var pass = el('ac-tgt-pass')
+        pass.value = ''
+        pass.placeholder = 'Saved password (type to replace)'
+        resetPassToggle()
+        el('ac-tgt-pass-toggle').classList.add('ac-hide')
+        el('ac-tgt-remember-wrap').classList.add('ac-hide')
+        renderSaved()
+        connectTarget()
+    }
+
+    /**
+     * Back to manual entry. Called when the user edits URL/username/password
+     * or picks "Use a different target"; `clear` empties the fields too.
+     */
+    function useManual(clear) {
+        var wasSaved = !!state.saved.active
+        state.saved.active = null
+        var pass = el('ac-tgt-pass')
+        pass.placeholder = ''
+        el('ac-tgt-pass-toggle').classList.remove('ac-hide')
+        el('ac-tgt-remember-wrap').classList.remove('ac-hide')
+        if (clear) {
+            el('ac-tgt-url').value = ''
+            el('ac-tgt-user').value = ''
+            pass.value = ''
+        }
+        if (wasSaved) {
+            // The connection belonged to the saved target: drop it so nothing
+            // is copied to a target the fields no longer describe.
+            resetTargetConnection()
+            note('ac-tgt-note', '', '')
+            renderSummary()
+        }
+        renderSaved()
+    }
+
+    function removeSaved(id) {
+        var item = findSaved(id)
+        if (!item) return
+        if (!confirm('Remove the saved target ' + savedLabel(item) + '?\n\nIts stored password is deleted from this instance.')) return
+        call('/targets/delete', { target: null, id: id })
+            .then(function () {
+                if (state.saved.active && state.saved.active.id === id) useManual(true)
+                return loadSavedTargets()
+            })
+            .then(function () {
+                note('ac-tgt-note', 'ok', 'Removed saved target ' + savedLabel(item) + '.')
+                // Keep keyboard focus inside the section after the row disappears.
+                var next = el('ac-saved-list').querySelector('button')
+                ;(next || el('ac-tgt-url')).focus()
+            })
+            .catch(function (error) {
+                note('ac-tgt-note', 'err', 'Could not remove the saved target: ' + errorText(error))
+            })
+    }
+
     // ------------------------------------------------------ target loading
+
+    function resetTargetConnection() {
+        state.tgt.connected = false
+        state.tgt.workspace = null
+        state.tgt.workspaceJson = null
+        state.tgt.appId = ''
+        state.tgt.appName = ''
+        el('ac-tgt-detail').className = 'ac-hide'
+        el('ac-tgt-dest').className = 'ac-hide'
+    }
 
     function connectTarget() {
         var creds = target()
@@ -693,14 +850,16 @@
             note('ac-tgt-note', 'err', 'An instance URL and a username are required.')
             return
         }
-        state.tgt.connected = false
-        el('ac-tgt-detail').className = 'ac-hide'
-        el('ac-tgt-dest').className = 'ac-hide'
-        note('ac-tgt-note', 'info', 'Authenticating against ' + creds.url + '…')
+        var usingSaved = !!creds.id
+        var remember = !usingSaved && el('ac-tgt-remember').checked
+        resetTargetConnection()
+        note('ac-tgt-note', 'info', 'Authenticating against ' + creds.url +
+            (usingSaved ? ' with the saved password' : '') + '…')
         el('ac-tgt-connect').disabled = true
 
-        call('/connect', {})
+        call('/connect', { remember: remember })
             .then(function (result) {
+                if (usingSaved || (remember && result.savedTarget)) loadSavedTargets()
                 state.tgt.connected = true
                 state.tgt.workspaces = result.workspaces || []
                 note('ac-tgt-note', 'ok', 'Connected as ' + (result.displayName || result.userName) +
@@ -1206,6 +1365,25 @@
     el('ac-tgt-pass').addEventListener('keydown', function (event) {
         if (event.key === 'Enter') { event.preventDefault(); connectTarget() }
     })
+    // Editing any credential field leaves saved-target mode: what is typed is
+    // what gets used from then on.
+    ;['ac-tgt-url', 'ac-tgt-user', 'ac-tgt-pass'].forEach(function (id) {
+        el(id).addEventListener('input', function () {
+            if (state.saved.active) useManual(false)
+        })
+    })
+    el('ac-saved-clear').addEventListener('click', function () {
+        useManual(true)
+        el('ac-tgt-url').focus()
+    })
+    el('ac-saved-list').addEventListener('click', function (event) {
+        var button = event.target.closest ? event.target.closest('button') : null
+        if (!button || button.disabled) return
+        var useId = button.getAttribute('data-use-target')
+        if (useId) { useSaved(useId); return }
+        var removeId = button.getAttribute('data-remove-target')
+        if (removeId) removeSaved(removeId)
+    })
     el('ac-tgt-ws').addEventListener('change', function () { loadTargetApps(this.value) })
     el('ac-tgt-app').addEventListener('change', function () {
         var sysId = this.value
@@ -1246,4 +1424,5 @@
 
     renderChips()
     loadSourceWorkspaces()
+    loadSavedTargets()
 })()

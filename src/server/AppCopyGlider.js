@@ -21,6 +21,7 @@ var AppCopyGlider = Class.create()
 AppCopyGlider.BUFFER_TABLE = 'x_snc_appcopy_buffer'
 AppCopyGlider.TIMEOUT_MS = 60000
 AppCopyGlider.BUFFER_TTL_SECONDS = 3600
+AppCopyGlider.TARGET_TABLE = 'x_snc_appcopy_target'
 
 /**
  * Shared plumbing for every route in the appcopy scripted REST API: decode the
@@ -45,7 +46,7 @@ AppCopyGlider.serve = function (request, response, handler) {
         return
     }
     try {
-        response.setBody(handler(new AppCopyGlider(body.target), body) || {})
+        response.setBody(handler(new AppCopyGlider(AppCopyGlider.resolveTarget(body.target)), body) || {})
     } catch (error) {
         gs.error('AppCopyGlider: ' + (error && error.message ? error.message : error))
         // Deliberately a 200 carrying `{error}` rather than a 4xx/5xx: the
@@ -56,9 +57,92 @@ AppCopyGlider.serve = function (request, response, handler) {
     }
 }
 
+// ------------------------------------------------------- saved targets
+//
+// Targets the caller chose to remember live in x_snc_appcopy_target, one row
+// per owner + url + username, with the password in a Password2 (two-way
+// encrypted) column. The password only ever travels browser -> server: no
+// route returns it, and a saved target is referenced from the browser by its
+// sys_id alone. Every lookup is pinned to gs.getUserID(), so a sys_id that
+// belongs to someone else behaves exactly like one that does not exist.
+
+/**
+ * Turn the `target` a route received into real credentials. A saved target is
+ * sent as `{ id }` with no password; its url, user and decrypted password are
+ * read here, server side. Anything else is passed through untouched.
+ *
+ * @param {{id?: string, url?: string, user?: string, pass?: string}} target
+ */
+AppCopyGlider.resolveTarget = function (target) {
+    target = target || {}
+    var id = String(target.id || '').trim()
+    if (!id || String(target.pass || '')) {
+        return target
+    }
+    var record = AppCopyGlider._ownedTarget(id)
+    if (!record) {
+        throw new Error('that saved target no longer exists or does not belong to you')
+    }
+    return {
+        url: String(record.getValue('url') || ''),
+        user: String(record.getValue('username') || ''),
+        pass: String(record.getElement('password').getDecryptedValue() || ''),
+        savedId: String(record.getUniqueValue()),
+    }
+}
+
+/**
+ * The caller's saved targets, most recently used first. Never includes the
+ * password, not even in encrypted form.
+ */
+AppCopyGlider.listTargets = function () {
+    var out = []
+    var record = new GlideRecord(AppCopyGlider.TARGET_TABLE)
+    record.addQuery('owner', gs.getUserID())
+    record.orderByDesc('last_used')
+    record.query()
+    while (record.next()) {
+        out.push({
+            id: String(record.getUniqueValue()),
+            url: String(record.getValue('url') || ''),
+            username: String(record.getValue('username') || ''),
+            lastUsed: record.getValue('last_used') ? String(record.getDisplayValue('last_used')) : '',
+        })
+    }
+    return out
+}
+
+/**
+ * Delete one of the caller's saved targets.
+ */
+AppCopyGlider.deleteTarget = function (id) {
+    id = String(id || '').trim()
+    if (!id) {
+        throw new Error('the id of the saved target to remove is required')
+    }
+    var record = AppCopyGlider._ownedTarget(id)
+    if (!record) {
+        throw new Error('that saved target no longer exists or does not belong to you')
+    }
+    if (!record.deleteRecord()) {
+        throw new Error('the saved target could not be removed')
+    }
+    return { id: id, deleted: true }
+}
+
+AppCopyGlider._ownedTarget = function (id) {
+    var record = new GlideRecord(AppCopyGlider.TARGET_TABLE)
+    record.addQuery('sys_id', id)
+    record.addQuery('owner', gs.getUserID())
+    record.setLimit(1)
+    record.query()
+    return record.next() ? record : null
+}
+
 AppCopyGlider.prototype = {
     /**
-     * @param {{url: string, user: string, pass: string}} target
+     * @param {{url: string, user: string, pass: string, savedId?: string}} target
+     *   Already resolved by AppCopyGlider.resolveTarget().
      */
     initialize: function (target) {
         target = target || {}
@@ -67,6 +151,56 @@ AppCopyGlider.prototype = {
         this.base = String(target.url || '').trim() ? this._normalizeBase(target.url) : ''
         this.user = String(target.user || '')
         this.pass = String(target.pass || '')
+        this.savedId = String(target.savedId || '')
+    },
+
+    /**
+     * Call after a successful connect(). A saved target just gets its
+     * last_used bumped; typed credentials are upserted for the current user
+     * (owner + normalized url + username) when `remember` is true. Never
+     * throws: failing to remember must not fail the connection itself.
+     *
+     * @returns {{id: string}|null} the saved target, without its password
+     */
+    rememberTarget: function (remember) {
+        try {
+            var record
+            if (this.savedId) {
+                record = AppCopyGlider._ownedTarget(this.savedId)
+                if (record) {
+                    record.setValue('last_used', new GlideDateTime().getValue())
+                    record.update()
+                    return { id: this.savedId }
+                }
+                return null
+            }
+            if (!remember || !this.base || !this.user || !this.pass) {
+                return null
+            }
+            var owner = gs.getUserID()
+            record = new GlideRecord(AppCopyGlider.TARGET_TABLE)
+            record.addQuery('owner', owner)
+            record.addQuery('url', this.base)
+            record.addQuery('username', this.user)
+            record.setLimit(1)
+            record.query()
+            var exists = record.next()
+            if (!exists) {
+                record = new GlideRecord(AppCopyGlider.TARGET_TABLE)
+                record.initialize()
+                record.setValue('owner', owner)
+                record.setValue('url', this.base)
+                record.setValue('username', this.user)
+            }
+            // Password2: the platform encrypts the value on write.
+            record.setValue('password', this.pass)
+            record.setValue('last_used', new GlideDateTime().getValue())
+            var id = exists ? record.update() : record.insert()
+            return id ? { id: String(id) } : null
+        } catch (error) {
+            gs.warn('AppCopyGlider: could not remember target: ' + (error && error.message ? error.message : error))
+            return null
+        }
     },
 
     // ---------------------------------------------------------------- public
