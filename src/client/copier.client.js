@@ -1192,6 +1192,17 @@
     })
 
     el('ac-tgt-connect').addEventListener('click', connectTarget)
+    el('ac-tgt-pass-toggle').addEventListener('click', function () {
+        var input = el('ac-tgt-pass')
+        var reveal = input.type === 'password'
+        input.type = reveal ? 'text' : 'password'
+        var label = reveal ? 'Hide password' : 'Show password'
+        this.setAttribute('aria-pressed', reveal ? 'true' : 'false')
+        this.setAttribute('aria-label', label)
+        this.setAttribute('title', label)
+        this.querySelector('.ac-eye-show').classList.toggle('ac-hide', reveal)
+        this.querySelector('.ac-eye-hide').classList.toggle('ac-hide', !reveal)
+    })
     el('ac-tgt-pass').addEventListener('keydown', function (event) {
         if (event.key === 'Enter') { event.preventDefault(); connectTarget() }
     })

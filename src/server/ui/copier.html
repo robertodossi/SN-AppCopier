@@ -137,6 +137,18 @@
     }
     .ac-mirror input { margin: 2px 0 0; flex: none; cursor: pointer; }
     .ac-mirror .ac-muted { display: block; margin-top: 2px; }
+
+    .ac-pass { position: relative; display: flex; }
+    .ac-pass input { padding-right: 38px; }
+    button.ac-pass-toggle {
+      position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; padding: 0;
+      background: transparent; border: 1px solid transparent; border-radius: 4px;
+      color: #52616f; cursor: pointer;
+    }
+    button.ac-pass-toggle:hover:not(:disabled) { background: #eef3fe; color: #2e6ef2; }
+    button.ac-pass-toggle:focus-visible { outline: 2px solid #2e6ef2; outline-offset: 0; }
     ]]>
   </style>
 
@@ -205,7 +217,13 @@
           </div>
           <div class="ac-field">
             <label for="ac-tgt-pass">Password</label>
-            <input type="password" id="ac-tgt-pass" autocomplete="new-password" />
+            <div class="ac-pass">
+              <input type="password" id="ac-tgt-pass" autocomplete="new-password" />
+              <button type="button" class="ac-pass-toggle" id="ac-tgt-pass-toggle" aria-label="Show password" aria-pressed="false" aria-controls="ac-tgt-pass" title="Show password">
+                <svg class="ac-eye-show" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <svg class="ac-eye-hide ac-hide" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg>
+              </button>
+            </div>
           </div>
           <button type="button" id="ac-tgt-connect">Authenticate</button>
         </div>
