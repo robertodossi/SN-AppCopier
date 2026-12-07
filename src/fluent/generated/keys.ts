@@ -5,6 +5,50 @@ declare global {
         namespace Internal {
             interface Keys extends KeysRegistry {
                 explicit: {
+                    '03bd958dc34557905ebcb16bb00131ed': {
+                        table: 'sys_scope_privilege'
+                        id: '03bd958dc34557905ebcb16bb00131ed'
+                    }
+                    '0bbd958dc34557905ebcb16bb00131f1': {
+                        table: 'sys_scope_privilege'
+                        id: '0bbd958dc34557905ebcb16bb00131f1'
+                    }
+                    '32bd558dc34557905ebcb16bb00131f7': {
+                        table: 'sys_scope_privilege'
+                        id: '32bd558dc34557905ebcb16bb00131f7'
+                    }
+                    '62bd558dc34557905ebcb16bb001316c': {
+                        table: 'sys_scope_privilege'
+                        id: '62bd558dc34557905ebcb16bb001316c'
+                    }
+                    '6abd558dc34557905ebcb16bb0013170': {
+                        table: 'sys_scope_privilege'
+                        id: '6abd558dc34557905ebcb16bb0013170'
+                    }
+                    '6ebd518dc34557905ebcb16bb00131a7': {
+                        table: 'sys_scope_privilege'
+                        id: '6ebd518dc34557905ebcb16bb00131a7'
+                    }
+                    '72bd558dc34557905ebcb16bb0013175': {
+                        table: 'sys_scope_privilege'
+                        id: '72bd558dc34557905ebcb16bb0013175'
+                    }
+                    '958d1dc9c34557905ebcb16bb00131ca': {
+                        table: 'sys_scope_privilege'
+                        id: '958d1dc9c34557905ebcb16bb00131ca'
+                    }
+                    a2bd558dc34557905ebcb16bb0013152: {
+                        table: 'sys_scope_privilege'
+                        id: 'a2bd558dc34557905ebcb16bb0013152'
+                    }
+                    a2bd558dc34557905ebcb16bb001315b: {
+                        table: 'sys_scope_privilege'
+                        id: 'a2bd558dc34557905ebcb16bb001315b'
+                    }
+                    aabd558dc34557905ebcb16bb0013156: {
+                        table: 'sys_scope_privilege'
+                        id: 'aabd558dc34557905ebcb16bb0013156'
+                    }
                     'api-appcopy': {
                         table: 'sys_ws_definition'
                         id: '52730e53a0034eaf8859e3ad978ac991'
@@ -40,6 +84,22 @@ declare global {
                     bom_json: {
                         table: 'sys_module'
                         id: 'e7f21a3400154a71959affe9bad00353'
+                    }
+                    c3bd558dc34557905ebcb16bb00131fc: {
+                        table: 'sys_scope_privilege'
+                        id: 'c3bd558dc34557905ebcb16bb00131fc'
+                    }
+                    f6bd558dc34557905ebcb16bb0013192: {
+                        table: 'sys_scope_privilege'
+                        id: 'f6bd558dc34557905ebcb16bb0013192'
+                    }
+                    f6bd558dc34557905ebcb16bb001319b: {
+                        table: 'sys_scope_privilege'
+                        id: 'f6bd558dc34557905ebcb16bb001319b'
+                    }
+                    febd558dc34557905ebcb16bb0013196: {
+                        table: 'sys_scope_privilege'
+                        id: 'febd558dc34557905ebcb16bb0013196'
                     }
                     'menu-appcopy': {
                         table: 'sys_app_application'
