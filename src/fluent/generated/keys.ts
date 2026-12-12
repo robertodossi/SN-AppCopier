@@ -149,6 +149,14 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'd841ad05c34957905ebcb16bb0013132'
                     }
+                    e7e748fac3c913505ebcb16bb001314e: {
+                        table: 'sys_scope_privilege'
+                        id: 'e7e748fac3c913505ebcb16bb001314e'
+                    }
+                    ef626285c38d1b905ebcb16bb001313e: {
+                        table: 'sys_scope_privilege'
+                        id: 'ef626285c38d1b905ebcb16bb001313e'
+                    }
                     f3316905c34957905ebcb16bb0013130: {
                         table: 'sys_scope_privilege'
                         id: 'f3316905c34957905ebcb16bb0013130'
