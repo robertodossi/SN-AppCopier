@@ -54,7 +54,8 @@ The page walks you through three steps.
 - **Mirror** (existing apps only) — makes the target match the source, removing
   anything on the target that isn't in the source. Before anything is written
   you'll see the list of what would be removed and must confirm; if you decline,
-  the copy runs as a normal overlay. Paths you excluded are never removed.
+  the copy runs as a normal overlay. Paths you excluded — and everything
+  beneath them on the target — are never removed.
 - **Exclusions** — `node_modules`, `dist/app` and `.git` are skipped by default.
   Add more paths in the text box, untick folders or files in the tree, remove an
   exclusion with its **×**, or click **Reset to defaults**.

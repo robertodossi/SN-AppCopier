@@ -1006,17 +1006,28 @@
      * Everything on the target that has no counterpart in the source app.
      *
      * The comparison is against the *whole* source tree, not just the files
-     * being copied: a folder you excluded still exists on the source, so it is
-     * not something the target has in excess and is left alone. Only paths the
-     * source genuinely does not have are removed.
+     * being copied, and excluded paths are never surplus: an excluded path and
+     * everything beneath it on the target is left alone, even where the source
+     * has no counterpart (e.g. local pack files under `.git`). Only non-excluded
+     * paths the source genuinely does not have are removed. A folder that
+     * contains an excluded path (e.g. `apps` when `apps/foo/.git` is excluded)
+     * is kept too, so removing it cannot take the excluded content with it.
      */
     function surplusTargetEntries(targetEntries) {
         var inSource = {}
         for (var i = 0; i < state.src.entries.length; i++) {
             inSource[state.src.entries[i].path] = true
         }
+        function holdsExcluded(path) {
+            for (var j = 0; j < state.excludes.length; j++) {
+                if (state.excludes[j].indexOf(path + '/') === 0) return true
+            }
+            return false
+        }
         return targetEntries
-            .filter(function (entry) { return !inSource[entry.path] })
+            .filter(function (entry) {
+                return !inSource[entry.path] && !isExcluded(entry.path) && !holdsExcluded(entry.path)
+            })
             // deepest first, so a folder is never removed before its contents
             .sort(function (a, b) { return b.path.split('/').length - a.path.split('/').length })
     }

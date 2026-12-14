@@ -153,11 +153,16 @@ will go, and the check runs *before* anything is written — declining leaves th
 target untouched and falls back to a plain overlay.
 
 What counts as surplus is compared against the **whole source tree, not the files
-being copied**. A folder you excluded still exists on the source, so it is not
-something the target has in excess and is left alone. Only paths the source
-genuinely does not have are removed. That means with exclusions in play the
-target is a mirror of the source *tree*, and the excluded paths keep whatever the
-target already had.
+being copied**, and **excluded paths are never surplus**. An excluded path and
+everything beneath it on the target is left alone — it is neither listed in the
+confirmation nor removed — even where the source has no counterpart (for example
+pack files or local refs under `.git`, or packages under `node_modules` that only
+the target has). A folder that contains an excluded path (e.g. `dist` when
+`dist/app` is excluded) is kept as well, so removing it cannot take the excluded
+content with it. Only non-excluded paths the source genuinely does not have are
+removed. That means with exclusions in play the target is a mirror of the source
+*tree* outside the excluded paths, and the excluded paths keep whatever the target
+already had.
 
 Deletion runs after the files have been copied, so a copy that fails halfway
 leaves the target with everything it started with rather than emptied for a
