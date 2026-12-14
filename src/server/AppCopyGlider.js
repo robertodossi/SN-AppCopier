@@ -461,11 +461,18 @@ AppCopyGlider.prototype = {
         if (!raw) {
             throw new Error('a target instance URL is required')
         }
+        // https only: the target receives basic-auth credentials, which must
+        // never travel in clear text. A bare host gets https:// prepended.
+        if (/^http:\/\//i.test(raw)) {
+            throw new Error(
+                'target instance URL "' + url + '" uses http://; only https:// is allowed so credentials are never sent in clear text'
+            )
+        }
         if (raw.indexOf('://') < 0) {
             raw = 'https://' + raw
         }
         raw = raw.replace(/\/+$/, '')
-        if (!/^https?:\/\/[^/\s]+$/i.test(raw)) {
+        if (!/^https:\/\/[^/\s]+$/i.test(raw)) {
             throw new Error('target instance URL "' + url + '" is not a bare https://host URL')
         }
         return raw

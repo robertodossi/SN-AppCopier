@@ -39,7 +39,9 @@ go straight to `https://<instance>.service-now.com/x_snc_appcopy_copier.do`.
 
 The navigator entry is a `sys_app_application` menu plus a `sys_app_module` with
 `link_type: 'DIRECT'` pointing at the page endpoint. Both are restricted to
-`admin`, matching what the copy actually requires.
+`admin`, matching what the copy actually requires. The menu only hides the
+link, so the page and the REST API enforce the role themselves — see
+[Access control](#access-control).
 
 The page script is served as part of the page, so a tab opened before a
 reinstall keeps running the old copy. Hard-reload the copier after every
@@ -65,6 +67,32 @@ typed into the form:
 | `POST /api/x_snc_appcopy/appcopy/apply` | stream a staged multipart `sync/changes/apply` payload |
 | `POST /api/x_snc_appcopy/appcopy/targets` | list the caller's saved targets (`id`, `url`, `username`, `lastUsed` — never the password) |
 | `POST /api/x_snc_appcopy/appcopy/targets/delete` | delete one of the caller's saved targets (`{id}`) |
+
+### Access control
+
+The proxy routes make server-side HTTP calls to a caller-chosen host, so
+everything is `admin` only:
+
+- **REST API** — a `rest_endpoint` ACL (`x_snc_appcopy.appcopy`, operation
+  `execute`, role `admin`) is listed in `enforceAcl` on the `RestApi` *and on
+  every route*. A route without its own `enforceAcl` does not inherit the
+  API-level list: the SDK fills in the platform default "Scripted REST External
+  Default" ACL, which lets any authenticated user in. Add `enforceAcl:
+  [restAdminOnly]` to any new route. `authentication` / `authorization` keep
+  their default `true`.
+- **UI page** — `copier.html` evaluates `gs.hasRole('admin')` first and wraps
+  the app in `<j:if>`. Non-admins get a short access-denied view; the session
+  token, host and app-id evaluates never run and `APPCOPY_CTX` is not emitted.
+  `clientScript` is still served, so `copier.client.js` returns immediately when
+  `#ac-src-ws` is absent.
+- **https only** — `AppCopyGlider._normalizeBase()` rejects `http://` (basic-auth
+  credentials would travel in clear text) and any URL that is not a bare
+  `https://host`; a host typed without a scheme gets `https://` prepended.
+  Saved targets stored with `http://` before this rule are rejected on use.
+
+Not implemented yet: an optional allowlist of target domains (for example a
+system property such as `x_snc_appcopy.allowed_target_domains` checked in
+`_normalizeBase()`) would narrow the reachable hosts further.
 
 ### Saved targets
 

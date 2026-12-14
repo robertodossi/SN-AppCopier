@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+  <!-- Admin only, like the navigator entry and the REST API ACL. Non-admins get
+       an access-denied view: none of the evaluates below run for them and no
+       session token / APPCOPY_CTX is emitted. jvar_appcopy_admin is a phase-1
+       variable, so it is tested with the dollar-brace form, not dollar-bracket. -->
+  <g:evaluate var="jvar_appcopy_admin" expression="gs.hasRole('admin')" />
+  <j:if test="${jvar_appcopy_admin}">
   <g:evaluate var="jvar_appcopy_uid" expression="gs.getUserID()" />
   <!-- gs.getSessionToken() is fenced in a scoped app and the exception aborts
        the whole page render, leaving a blank 200. Go through gs.getSession(). -->
@@ -14,6 +20,7 @@
     acApp.query();
     acApp.next() ? acApp.getUniqueValue() : '';
   </g:evaluate>
+  </j:if>
 
   <style>
     <![CDATA[
@@ -322,6 +329,16 @@
     ]]>
   </style>
 
+  <j:if test="${!jvar_appcopy_admin}">
+  <div class="ac-wrap">
+    <div class="ac-head">
+      <h1>App Copier</h1>
+      <p>Access denied: App Copier requires the admin role.</p>
+    </div>
+  </div>
+  </j:if>
+
+  <j:if test="${jvar_appcopy_admin}">
   <div class="ac-wrap">
     <div class="ac-head">
       <h1>App Copier</h1>
@@ -492,4 +509,5 @@
       host: "${jvar_appcopy_host}"
     };
   </script>
+  </j:if>
 </j:jelly>

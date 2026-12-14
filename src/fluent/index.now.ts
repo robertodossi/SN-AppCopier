@@ -119,6 +119,20 @@ ScriptInclude({
     script: Now.include('../server/AppCopyGlider.js'),
 })
 
+// Every appcopy route makes server-side HTTP calls to a caller-chosen host, so
+// it is admin-only, like the page. Routes must reference this ACL themselves:
+// a route without enforceAcl falls back to the platform default "Scripted REST
+// External Default" ACL (any authenticated user), not to the API-level list.
+const restAdminOnly = Acl({
+    $id: Now.ID['acl-rest-appcopy'],
+    type: 'rest_endpoint',
+    name: 'x_snc_appcopy.appcopy',
+    operation: 'execute',
+    decisionType: 'allow',
+    roles: ['admin'],
+    description: 'App Copier REST API: admin only (the routes proxy HTTP calls to a target instance).',
+})
+
 RestApi({
     $id: Now.ID['api-appcopy'],
     name: 'App Copy',
@@ -127,6 +141,7 @@ RestApi({
     consumes: 'application/json',
     produces: 'application/json',
     active: true,
+    enforceAcl: [restAdminOnly],
     routes: [
         {
             $id: Now.ID['api-appcopy-connect'],
@@ -135,6 +150,7 @@ RestApi({
             path: '/connect',
             shortDescription: 'Authenticate against the target instance and list its Glider workspaces.',
             script: Now.include('../server/rest/connect.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-state'],
@@ -143,6 +159,7 @@ RestApi({
             path: '/state',
             shortDescription: 'Proxy sync/state against the target instance.',
             script: Now.include('../server/rest/state.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-read'],
@@ -151,6 +168,7 @@ RestApi({
             path: '/read',
             shortDescription: 'Proxy sync/files against the target instance and return the raw multipart body.',
             script: Now.include('../server/rest/read.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-create-app'],
@@ -159,6 +177,7 @@ RestApi({
             path: '/create-app',
             shortDescription: 'Create a scoped application record on the target instance.',
             script: Now.include('../server/rest/create-app.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-app'],
@@ -167,6 +186,7 @@ RestApi({
             path: '/app',
             shortDescription: 'Read an application record (name and scope) from the target instance.',
             script: Now.include('../server/rest/app.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-buffer'],
@@ -175,6 +195,7 @@ RestApi({
             path: '/buffer',
             shortDescription: 'Create a transfer buffer row for the browser to attach a payload to.',
             script: Now.include('../server/rest/buffer.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-apply'],
@@ -183,6 +204,7 @@ RestApi({
             path: '/apply',
             shortDescription: 'Proxy a prepared multipart sync/changes/apply payload to the target instance.',
             script: Now.include('../server/rest/apply.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-targets'],
@@ -191,6 +213,7 @@ RestApi({
             path: '/targets',
             shortDescription: "List the current user's saved target instances (never includes passwords).",
             script: Now.include('../server/rest/targets.js'),
+            enforceAcl: [restAdminOnly],
         },
         {
             $id: Now.ID['api-appcopy-targets-delete'],
@@ -199,6 +222,7 @@ RestApi({
             path: '/targets/delete',
             shortDescription: "Remove one of the current user's saved target instances.",
             script: Now.include('../server/rest/targets-delete.js'),
+            enforceAcl: [restAdminOnly],
         },
     ],
 })

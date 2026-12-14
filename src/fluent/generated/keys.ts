@@ -73,6 +73,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'aabd558dc34557905ebcb16bb0013156'
                     }
+                    'acl-rest-appcopy': {
+                        table: 'sys_security_acl'
+                        id: 'd38b86ecf113402d8eb8a4d595a2c610'
+                    }
                     'acl-target-create': {
                         table: 'sys_security_acl'
                         id: '14bfb31145a14bb4bbd515f0ba5af316'
@@ -352,6 +356,19 @@ declare global {
                         id: '767c840550c64b4690f1d93072e01746'
                         key: {
                             name: 'x_snc_appcopy_target'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '8e3b7c7fbe5140fab9daa7301f67b63f'
+                        key: {
+                            sys_security_acl: 'd38b86ecf113402d8eb8a4d595a2c610'
+                            sys_user_role: {
+                                id: '9fbc72fc4aa541129757036cf963b790'
+                                key: {
+                                    name: 'admin'
+                                }
+                            }
                         }
                     },
                     {

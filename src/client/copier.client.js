@@ -1,6 +1,10 @@
 (function () {
     'use strict'
 
+    // Non-admins get the access-denied view (no app markup, no APPCOPY_CTX):
+    // clientScript is always served, so stop before touching any element.
+    if (!document.getElementById('ac-src-ws')) return
+
     var CTX = window.APPCOPY_CTX || {}
     var API = '/api/x_snc_appcopy/appcopy'
     var GLIDER = '/api/sn_glider/v2'

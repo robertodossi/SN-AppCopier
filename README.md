@@ -14,7 +14,12 @@ page; no extra software is needed once it's installed.
 ## Requirements
 
 - **Admin** access on the instance where App Copier is installed, and an admin
-  account on the target instance.
+  account on the target instance. The page, its menu entry and every App
+  Copier REST route require the `admin` role; other users see an "Access
+  denied" message and their API calls are refused.
+- The target instance must be reached over **https://** (typing just the host
+  name, e.g. `acme.service-now.com`, is fine: https is added for you). Plain
+  `http://` URLs are rejected, so your password is never sent unencrypted.
 - The app you copy must live in a Build Agent / Glider **workspace** on the
   source instance, and the target instance needs at least one workspace to copy
   into.
@@ -93,7 +98,8 @@ not application files, so they are never included in the update set.
 
 - Calls to the target instance go through App Copier on the instance where it
   is installed (the browser cannot call another instance directly). Nothing is
-  sent to any third party.
+  sent to any third party. Because that server-side bridge can reach any host
+  you name, only admins can use it, and only over https.
 - Files are copied in batches. If a copy is interrupted, the batches already
   sent stay on the target, and nothing is deleted: with Mirror on, removals only
   happen after every file has been copied. Running the copy again completes it.
