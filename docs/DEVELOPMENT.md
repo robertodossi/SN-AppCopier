@@ -142,6 +142,26 @@ some of the code looks the way it does.
 
 5. Rewrite `now.config.json` so it describes its new home.
 
+When **Copy files** is clicked, `startCopy()` first takes a snapshot of
+everything the copy depends on: the target credentials (as `target()` returns
+them at that moment, i.e. the saved-target id or the typed URL/user/password),
+the target URL used in messages, the source entries, the exclusions and the
+destination (mode, app, new name/scope, workspace, mirror). Every call the copy
+makes (`/app`, `/create-app`, `/state`, `/buffer`, `/apply`) goes through
+`call(path, payload, run.target)`, and the helpers read entries and exclusions
+from the same `run` object, so nothing typed or picked mid-copy can redirect it.
+`call()` without the third argument still reads the live form, as before.
+
+While `state.busy` is set, `setLocked(true)` disables the source and target
+controls (pickers, reload, exclusions, tree checkboxes, credentials, saved
+targets, destination fields, mirror); the rendered lists also read
+`state.busy`, and handlers that change the selection are no-ops while busy. The
+final step re-enables them whether the copy succeeded or failed.
+
+Files the source returns no content for are logged as `skipped` and counted. If
+any were skipped the copy ends with a warning (amber banner, `ac-warn`, plus the
+list of paths in the log) instead of "Done." and the green success banner.
+
 By default nothing is deleted on the target: a copy is an overlay, so the target
 ends up as the union of both trees with the source winning on any shared path.
 

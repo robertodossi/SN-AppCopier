@@ -45,7 +45,12 @@ The page walks you through three steps.
    **Authenticate**, or pick a saved target. Then choose the target workspace
    and either an existing app to copy into, or **Create a new app**.
 3. **Copy** — review the one-line summary of what will happen and click
-   **Copy files**. A progress bar and a log show each step as it runs.
+   **Copy files**. A progress bar and a log show each step as it runs. While
+   the copy runs the source and target controls are locked: the copy always
+   goes to the target and uses the files and exclusions selected when you
+   clicked **Copy files**. If any file could not be read from the source, the
+   copy ends with a warning listing the skipped files instead of a success
+   message.
 
 ### Features
 
