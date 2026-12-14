@@ -45,12 +45,24 @@ The page walks you through three steps.
    **Authenticate**, or pick a saved target. Then choose the target workspace
    and either an existing app to copy into, or **Create a new app**.
 3. **Copy** — review the one-line summary of what will happen and click
-   **Copy files**. A progress bar and a log show each step as it runs.
+   **Copy files**. A progress bar and a log show each step as it runs. While
+   the copy runs the source and target controls are locked: the copy always
+   goes to the target and uses the files and exclusions selected when you
+   clicked **Copy files**. If any file could not be read from the source, the
+   copy ends with a warning listing the skipped files instead of a success
+   message.
 
 ### Features
 
 - **Copy (overlay)** — files are added or updated on the target; nothing is
   removed unless you turn on Mirror.
+- **Incremental copy** — before writing, each included file is compared with
+  the target by checksum and classified as new, changed or unchanged. Only new
+  and changed files are read from the source and sent; the log shows the plan
+  first ("Plan: 12 new, 5 changed, 583 unchanged", plus "N to remove" with
+  Mirror). A copy into a new or empty app copies everything, as before.
+- **Force full copy** — tick it in step 3 to re-send every included file, even
+  those already identical on the target.
 - **Mirror** (existing apps only) — makes the target match the source, removing
   anything on the target that isn't in the source. Before anything is written
   you'll see the list of what would be removed and must confirm; if you decline,

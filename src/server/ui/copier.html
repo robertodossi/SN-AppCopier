@@ -241,6 +241,7 @@
     }
     .ac-note.ac-ok { background: #edf9ea; border-color: #b6e3ab; border-left-color: var(--ac-wasabi-active); color: #1a5e26; }
     .ac-note.ac-err { background: #fdeeee; border-color: #f3c0c0; border-left-color: #c62828; color: #8e1b1b; }
+    .ac-note.ac-warn { background: #fff6e5; border-color: #f2d49b; border-left-color: #c77700; color: #7a4a00; }
     .ac-note.ac-info { background: #eaf3f7; border-color: #bcd6e1; border-left-color: var(--ac-infinite); color: var(--ac-infinite); }
     .ac-hide { display: none !important; }
 
@@ -255,6 +256,7 @@
     .ac-log div { white-space: pre-wrap; word-break: break-word; }
     .ac-log .ac-l-err { color: #ffb4b4; }
     .ac-log .ac-l-ok { color: var(--ac-wasabi); }
+    .ac-log .ac-l-warn { color: #ffd38a; }
 
     .ac-radio { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 14px; }
     .ac-radio label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
@@ -311,6 +313,9 @@
     .ac-remember { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; cursor: pointer; }
     .ac-remember input { margin: 0; flex: none; cursor: pointer; }
     .ac-remember input:focus-visible { outline: 2px solid var(--ac-infinite); outline-offset: 2px; }
+    .ac-force { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; cursor: pointer; }
+    .ac-force input { margin: 0; flex: none; cursor: pointer; }
+    .ac-force input:focus-visible { outline: 2px solid var(--ac-infinite); outline-offset: 2px; }
 
     @media (max-width: 640px) {
       .ac-head { padding: 26px 22px 22px; }
@@ -476,6 +481,10 @@
       </header>
       <div class="ac-body">
         <div id="ac-copy-summary" class="ac-note ac-info">Pick a source application and a target destination.</div>
+        <label class="ac-force" for="ac-force-full">
+          <input type="checkbox" id="ac-force-full" />
+          <span>Force full copy <span class="ac-muted">(re-send every included file, even those already identical on the target)</span></span>
+        </label>
         <div class="ac-row" style="margin-top: 16px;">
           <button type="button" id="ac-copy-run" disabled="disabled">Copy files</button>
         </div>
